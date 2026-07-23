@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MarketMind AI – Intelligent Market Research Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50:  '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              300: '#93c5fd',
+              400: '#60a5fa',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          },
+          fontFamily: {
+            sans: ['"IBM Plex Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          animation: {
+            'fade-up':    'fadeUp 0.6s ease forwards',
+            'fade-in':    'fadeIn 0.8s ease forwards',
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4,0,0.6,1) infinite',
+            'float':      'float 4s ease-in-out infinite',
+            'shimmer':    'shimmer 2s linear infinite',
+          },
+          keyframes: {
+            fadeUp:  { '0%': { opacity:0, transform:'translateY(30px)' }, '100%': { opacity:1, transform:'translateY(0)' } },
+            fadeIn:  { '0%': { opacity:0 }, '100%': { opacity:1 } },
+            float:   { '0%,100%': { transform:'translateY(0)' }, '50%': { transform:'translateY(-12px)' } },
+            shimmer: { '0%': { backgroundPosition:'-200% 0' }, '100%': { backgroundPosition:'200% 0' } },
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { scroll-behavior: smooth; }
+    body { font-family: 'IBM Plex Sans', sans-serif; }
+
+    /* Glassmorphism */
+    .glass {
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+    .dark .glass {
+      background: rgba(15,23,42,0.65);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .glass-card {
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(148,163,184,0.2);
+      transition: all 0.3s ease;
+    }
+    .dark .glass-card {
+      background: rgba(30,41,59,0.6);
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+    .glass-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(37,99,235,0.12);
+      border-color: rgba(59,130,246,0.4);
+    }
+    .dark .glass-card:hover {
+      box-shadow: 0 20px 40px rgba(59,130,246,0.18);
+    }
+
+    /* Gradient text */
+    .gradient-text {
+      background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 50%, #06b6d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Hero bg */
+    .hero-bg {
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(59,130,246,0.12) 0%, transparent 70%),
+                  radial-gradient(ellipse 40% 40% at 80% 20%, rgba(139,92,246,0.07) 0%, transparent 60%),
+                  linear-gradient(180deg, #f8faff 0%, #ffffff 100%);
+    }
+    .dark .hero-bg {
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(59,130,246,0.15) 0%, transparent 70%),
+                  radial-gradient(ellipse 40% 40% at 80% 20%, rgba(139,92,246,0.1) 0%, transparent 60%),
+                  linear-gradient(180deg, #0a0f1e 0%, #0f172a 100%);
+    }
+
+    /* Grid dot bg */
+    .dot-grid {
+      background-image: radial-gradient(circle, rgba(59,130,246,0.15) 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+    .dark .dot-grid {
+      background-image: radial-gradient(circle, rgba(59,130,246,0.08) 1px, transparent 1px);
+    }
+
+    /* Gradient border button */
+    .btn-primary {
+      background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #2563eb, #60a5fa);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .btn-primary:hover::after { opacity: 1; }
+    .btn-primary span { position: relative; z-index: 1; }
+
+    /* Workflow connector */
+    .workflow-line {
+      width: 2px;
+      height: 40px;
+      background: linear-gradient(180deg, #3b82f6, #06b6d4);
+      margin: 0 auto;
+    }
+
+    /* Shimmer badge */
+    .shimmer-badge {
+      background: linear-gradient(90deg, #dbeafe 25%, #bfdbfe 50%, #dbeafe 75%);
+      background-size: 200% 100%;
+      animation: shimmer 2.5s linear infinite;
+    }
+
+    /* Scroll reveal */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Mobile menu */
+    #mobile-menu { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+    #mobile-menu.open { max-height: 400px; }
+
+    /* Typing cursor */
+    .cursor::after { content:'|'; animation: blink 1s step-end infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* Stat counter */
+    .stat-num { font-variant-numeric: tabular-nums; }
+
+    /* Feature icon ring */
+    .icon-ring {
+      background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(6,182,212,0.1));
+      border: 1px solid rgba(59,130,246,0.2);
+    }
+    .dark .icon-ring {
+      background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(6,182,212,0.1));
+      border: 1px solid rgba(59,130,246,0.3);
+    }
+
+    /* Testimonial stars */
+    .star { color: #f59e0b; }
+
+    /* Smooth section transitions */
+    section { position: relative; }
+  </style>
+</head>
+<body class="bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-300">
+
+<!-- ═══════════════════════════ NAVBAR ═══════════════════════════ -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+  <div class="glass border-b border-white/30 dark:border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+
+        <!-- Logo -->
+        <a href="#" class="flex items-center gap-2.5 group">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+            <i class="fa-solid fa-brain text-white text-sm"></i>
+          </div>
+          <div class="leading-none">
+            <span class="font-700 text-slate-900 dark:text-white text-base font-bold">MarketMind</span>
+            <span class="text-blue-600 font-bold text-base"> AI</span>
+          </div>
+        </a>
+
+        <!-- Desktop Nav -->
+        <div class="hidden md:flex items-center gap-1">
+          <a href="#features"   class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-all">Features</a>
+          <a href="#workflow"   class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-all">How It Works</a>
+          <a href="#testimonials" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-all">Testimonials</a>
+          <a href="dashboard.html" class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-all">Dashboard</a>
+        </div>
+
+        <!-- Right actions -->
+        <div class="flex items-center gap-3">
+          <!-- Dark mode toggle -->
+          <button id="theme-toggle" class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all" title="Toggle dark mode">
+            <i id="theme-icon" class="fa-solid fa-moon text-sm"></i>
+          </button>
+          <a href="#" class="hidden sm:inline-flex items-center px-4 py-2 text-sm font-medium text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-all">Sign In</a>
+          <a href="#" class="btn-primary hidden sm:inline-flex items-center px-4 py-2 text-sm font-semibold text-white rounded-lg shadow-md"><span>Get Started</span></a>
+          <!-- Mobile menu btn -->
+          <button id="menu-btn" class="md:hidden w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile menu -->
+    <div id="mobile-menu">
+      <div class="px-4 pb-4 space-y-1 border-t border-slate-100 dark:border-slate-800 pt-3">
+        <a href="#features"     class="block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 transition-all">Features</a>
+        <a href="#workflow"     class="block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 transition-all">How It Works</a>
+        <a href="#testimonials" class="block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 transition-all">Testimonials</a>
+        <a href="#"             class="block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 transition-all">Dashboard</a>
+        <div class="flex gap-2 pt-2">
+          <a href="#" class="flex-1 text-center px-4 py-2.5 text-sm font-medium text-blue-600 border border-blue-200 rounded-lg">Sign In</a>
+          <a href="#" class="flex-1 text-center btn-primary px-4 py-2.5 text-sm font-semibold text-white rounded-lg"><span>Get Started</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════ HERO ═══════════════════════════ -->
+<section class="hero-bg dot-grid min-h-screen flex items-center pt-20 pb-16 overflow-hidden">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+    <div class="grid lg:grid-cols-2 gap-12 items-center">
+
+      <!-- Left content -->
+      <div class="space-y-7">
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full shimmer-badge dark:bg-blue-950/50 dark:text-blue-300 dark:bg-none border border-blue-200 dark:border-blue-800 text-blue-700 text-xs font-semibold uppercase tracking-wide">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse-slow inline-block"></span>
+          Powered by IBM watsonx.ai
+        </div>
+
+        <!-- Headline -->
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight text-slate-900 dark:text-white">
+          AI-Powered Market
+          <br />
+          <span class="gradient-text">Research in Minutes</span>
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="text-lg text-slate-500 dark:text-slate-400 max-w-xl leading-relaxed">
+          MarketMind AI analyzes competitors, tracks trends, and surfaces business insights — so you can make confident market decisions faster than ever before.
+        </p>
+
+        <!-- Typing demo -->
+        <div class="flex items-center gap-3 px-4 py-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm max-w-md">
+          <i class="fa-solid fa-magnifying-glass-chart text-blue-500 text-sm"></i>
+          <span class="text-sm text-slate-500 dark:text-slate-400" id="typing-text">Analyzing the electric vehicle market...</span>
+          <span class="cursor text-blue-500 font-light"></span>
+        </div>
+
+        <!-- CTA buttons -->
+        <div class="flex flex-wrap gap-3">
+          <a href="#" class="btn-primary inline-flex items-center gap-2 px-6 py-3.5 text-white font-semibold rounded-xl shadow-lg hover:shadow-blue-500/30 transition-all">
+            <span>Get Started Free</span>
+            <i class="fa-solid fa-arrow-right text-sm"></i>
+          </a>
+          <a href="#" class="inline-flex items-center gap-2 px-6 py-3.5 text-slate-700 dark:text-slate-200 font-semibold rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-700 hover:bg-blue-50/50 dark:hover:bg-blue-950/30 transition-all">
+            <i class="fa-solid fa-play text-blue-500 text-xs"></i>
+            View Dashboard
+          </a>
+        </div>
+
+        <!-- Social proof stats -->
+        <div class="flex flex-wrap gap-6 pt-2">
+          <div>
+            <p class="text-2xl font-bold text-slate-900 dark:text-white stat-num" id="stat1">0</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Markets Analyzed</p>
+          </div>
+          <div class="w-px bg-slate-200 dark:bg-slate-700"></div>
+          <div>
+            <p class="text-2xl font-bold text-slate-900 dark:text-white stat-num" id="stat2">0</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Companies Tracked</p>
+          </div>
+          <div class="w-px bg-slate-200 dark:bg-slate-700"></div>
+          <div>
+            <p class="text-2xl font-bold text-slate-900 dark:text-white stat-num" id="stat3">0</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Reports Generated</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Dashboard preview card -->
+      <div class="relative flex justify-center lg:justify-end animate-float">
+        <!-- Glow -->
+        <div class="absolute inset-0 bg-blue-500/10 dark:bg-blue-500/15 rounded-3xl blur-3xl scale-110"></div>
+
+        <div class="relative w-full max-w-lg">
+          <!-- Main card -->
+          <div class="glass-card rounded-2xl p-5 shadow-2xl">
+            <!-- Card header -->
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center">
+                  <i class="fa-solid fa-brain text-white text-xs"></i>
+                </div>
+                <span class="text-sm font-semibold text-slate-700 dark:text-slate-200">Market Overview</span>
+              </div>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400 font-medium flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse-slow inline-block"></span> Live
+              </span>
+            </div>
+
+            <!-- Mini stat row -->
+            <div class="grid grid-cols-3 gap-3 mb-4">
+              <div class="bg-blue-50 dark:bg-blue-950/50 rounded-xl p-3 text-center">
+                <p class="text-lg font-bold text-blue-700 dark:text-blue-300">142</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Competitors</p>
+              </div>
+              <div class="bg-emerald-50 dark:bg-emerald-950/50 rounded-xl p-3 text-center">
+                <p class="text-lg font-bold text-emerald-700 dark:text-emerald-300">+18%</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Growth</p>
+              </div>
+              <div class="bg-violet-50 dark:bg-violet-950/50 rounded-xl p-3 text-center">
+                <p class="text-lg font-bold text-violet-700 dark:text-violet-300">94</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Reports</p>
+              </div>
+            </div>
+
+            <!-- Mini chart bars -->
+            <div class="mb-4">
+              <div class="flex items-end justify-between gap-1.5 h-20">
+                <div class="flex-1 bg-blue-200 dark:bg-blue-800/50 rounded-t-md" style="height:45%"></div>
+                <div class="flex-1 bg-blue-300 dark:bg-blue-700/60 rounded-t-md" style="height:60%"></div>
+                <div class="flex-1 bg-blue-400 dark:bg-blue-600/70 rounded-t-md" style="height:52%"></div>
+                <div class="flex-1 bg-blue-500 dark:bg-blue-500/80 rounded-t-md" style="height:78%"></div>
+                <div class="flex-1 bg-blue-600 rounded-t-md" style="height:65%"></div>
+                <div class="flex-1 bg-blue-500 rounded-t-md" style="height:88%"></div>
+                <div class="flex-1 bg-cyan-500 rounded-t-md" style="height:95%"></div>
+              </div>
+              <div class="flex justify-between mt-1.5">
+                <span class="text-xs text-slate-400">Jan</span>
+                <span class="text-xs text-slate-400">Jul</span>
+              </div>
+            </div>
+
+            <!-- AI insight -->
+            <div class="flex items-start gap-2.5 p-3 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-950/40 dark:to-cyan-950/40 rounded-xl border border-blue-100 dark:border-blue-900/50">
+              <div class="w-6 h-6 rounded-md bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <i class="fa-solid fa-sparkles text-white" style="font-size:9px"></i>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-blue-700 dark:text-blue-300 mb-0.5">AI Insight</p>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">EV market projected to grow 34% YoY. Tesla maintains dominance but BYD is closing the gap in Asia-Pacific.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating mini cards -->
+          <div class="absolute -top-4 -right-4 glass-card rounded-xl px-3 py-2.5 shadow-lg flex items-center gap-2 text-xs">
+            <div class="w-6 h-6 rounded-md bg-emerald-500 flex items-center justify-center">
+              <i class="fa-solid fa-arrow-trend-up text-white" style="font-size:9px"></i>
+            </div>
+            <div>
+              <p class="font-semibold text-slate-700 dark:text-slate-200">AI Market</p>
+              <p class="text-emerald-600 font-medium">↑ 42.7%</p>
+            </div>
+          </div>
+          <div class="absolute -bottom-4 -left-4 glass-card rounded-xl px-3 py-2.5 shadow-lg flex items-center gap-2 text-xs">
+            <div class="w-6 h-6 rounded-md bg-blue-500 flex items-center justify-center">
+              <i class="fa-solid fa-robot text-white" style="font-size:9px"></i>
+            </div>
+            <div>
+              <p class="font-semibold text-slate-700 dark:text-slate-200">Sentiment</p>
+              <p class="text-blue-600 font-medium">84% Positive</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ TRUSTED BY ═══════════════════════════ -->
+<section class="py-10 bg-slate-50 dark:bg-slate-900/50 border-y border-slate-100 dark:border-slate-800">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <p class="text-center text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-7">Trusted by forward-thinking teams at</p>
+    <div class="flex flex-wrap justify-center items-center gap-8 sm:gap-14 opacity-60 dark:opacity-40">
+      <span class="text-xl font-bold text-slate-500 dark:text-slate-400 tracking-tight">IBM</span>
+      <span class="text-xl font-bold text-slate-500 dark:text-slate-400 tracking-tight">Microsoft</span>
+      <span class="text-xl font-bold text-slate-500 dark:text-slate-400 tracking-tight">Deloitte</span>
+      <span class="text-xl font-bold text-slate-500 dark:text-slate-400 tracking-tight">McKinsey</span>
+      <span class="text-xl font-bold text-slate-500 dark:text-slate-400 tracking-tight">Salesforce</span>
+      <span class="text-xl font-bold text-slate-500 dark:text-slate-400 tracking-tight">Oracle</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ FEATURES ═══════════════════════════ -->
+<section id="features" class="py-24 bg-white dark:bg-slate-950">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- Section header -->
+    <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+      <span class="inline-block px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-semibold uppercase tracking-widest mb-4 border border-blue-100 dark:border-blue-900">Platform Features</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-4">Everything you need to <span class="gradient-text">dominate your market</span></h2>
+      <p class="text-slate-500 dark:text-slate-400 text-base leading-relaxed">From real-time trend tracking to AI-generated competitor intelligence — MarketMind AI gives your team an unfair advantage.</p>
+    </div>
+
+    <!-- Features grid -->
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- Feature 1 -->
+      <div class="glass-card rounded-2xl p-6 reveal">
+        <div class="icon-ring w-12 h-12 rounded-xl flex items-center justify-center mb-5">
+          <i class="fa-solid fa-chart-line text-blue-600 dark:text-blue-400 text-xl"></i>
+        </div>
+        <h3 class="text-base font-semibold text-slate-900 dark:text-white mb-2">Market Trend Analysis</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Track emerging market trends with real-time data. Identify growth opportunities before your competitors do.</p>
+        <div class="mt-4 flex items-center gap-1.5 text-blue-600 dark:text-blue-400 text-sm font-medium">
+          <span>Explore trends</span><i class="fa-solid fa-arrow-right text-xs"></i>
+        </div>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="glass-card rounded-2xl p-6 reveal">
+        <div class="icon-ring w-12 h-12 rounded-xl flex items-center justify-center mb-5">
+          <i class="fa-solid fa-building-columns text-blue-600 dark:text-blue-400 text-xl"></i>
+        </div>
+        <h3 class="text-base font-semibold text-slate-900 dark:text-white mb-2">Competitor Intelligence</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Deep-dive competitor profiles with SWOT analysis, market share tracking, and growth indicators.</p>
+        <div class="mt-4 flex items-center gap-1.5 text-blue-600 dark:text-blue-400 text-sm font-medium">
+          <span>Analyze competitors</span><i class="fa-solid fa-arrow-right text-xs"></i>
+        </div>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="glass-card rounded-2xl p-6 reveal">
+        <div class="icon-ring w-12 h-12 rounded-xl flex items-center justify-center mb-5">
+          <i class="fa-solid fa-face-smile text-blue-600 dark:text-blue-400 text-xl"></i>
+        </div>
+        <h3 class="text-base font-semibold text-slate-900 dark:text-white mb-2">Customer Sentiment AI</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">NLP-powered sentiment analysis across reviews, social media, and news — aggregated in real time.</p>
+        <div class="mt-4 flex items-center gap-1.5 text-blue-600 dark:text-blue-400 text-sm font-medium">
+          <span>View sentiment</span><i class="fa-solid fa-arrow-right text-xs"></i>
+        </div>
+      </div>
+
+      <!-- Feature 4 -->
+      <div class="glass-card rounded-2xl p-6 reveal">
+        <div class="icon-ring w-12 h-12 rounded-xl flex items-center justify-center mb-5">
+          <i class="fa-solid fa-robot text-blue-600 dark:text-blue-400 text-xl"></i>
+        </div>
+        <h3 class="text-base font-semibold text-slate-900 dark:text-white mb-2">AI Research Assistant</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Ask complex research questions in plain English. MarketMind AI delivers sourced, structured answers instantly.</p>
+        <div class="mt-4 flex items-center gap-1.5 text-blue-600 dark:text-blue-400 text-sm font-medium">
+          <span>Try AI assistant</span><i class="fa-solid fa-arrow-right text-xs"></i>
+        </div>
+      </div>
+
+      <!-- Feature 5 -->
+      <div class="glass-card rounded-2xl p-6 reveal">
+        <div class="icon-ring w-12 h-12 rounded-xl flex items-center justify-center mb-5">
+          <i class="fa-solid fa-newspaper text-blue-600 dark:text-blue-400 text-xl"></i>
+        </div>
+        <h3 class="text-base font-semibold text-slate-900 dark:text-white mb-2">Industry News Radar</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">Curated industry news filtered by relevance, summarized by AI, and delivered to your dashboard daily.</p>
+        <div class="mt-4 flex items-center gap-1.5 text-blue-600 dark:text-blue-400 text-sm font-medium">
+          <span>Read news</span><i class="fa-solid fa-arrow-right text-xs"></i>
+        </div>
+      </div>
+
+      <!-- Feature 6 -->
+      <div class="glass-card rounded-2xl p-6 reveal">
+        <div class="icon-ring w-12 h-12 rounded-xl flex items-center justify-center mb-5">
+          <i class="fa-solid fa-file-chart-column text-blue-600 dark:text-blue-400 text-xl"></i>
+        </div>
+        <h3 class="text-base font-semibold text-slate-900 dark:text-white mb-2">Auto-Generated Reports</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">One-click professional market research reports, export-ready in PDF. Share with stakeholders in seconds.</p>
+        <div class="mt-4 flex items-center gap-1.5 text-blue-600 dark:text-blue-400 text-sm font-medium">
+          <span>View reports</span><i class="fa-solid fa-arrow-right text-xs"></i>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ AI WORKFLOW ═══════════════════════════ -->
+<section id="workflow" class="py-24 bg-slate-50 dark:bg-slate-900/60">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+      <span class="inline-block px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-semibold uppercase tracking-widest mb-4 border border-blue-100 dark:border-blue-900">AI Workflow</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-4">How MarketMind AI <span class="gradient-text">works for you</span></h2>
+      <p class="text-slate-500 dark:text-slate-400">From a single query to a complete market intelligence report — powered by AI at every step.</p>
+    </div>
+
+    <!-- Workflow: desktop horizontal, mobile vertical -->
+    <div class="hidden lg:flex items-center justify-center gap-0 reveal">
+
+      <!-- Step generator -->
+      <div id="workflow-steps-desktop" class="flex items-center justify-center gap-0 w-full"></div>
+
+    </div>
+
+    <!-- Mobile workflow -->
+    <div class="lg:hidden space-y-0 max-w-sm mx-auto reveal" id="workflow-steps-mobile"></div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════ TESTIMONIALS ═══════════════════════════ -->
+<section id="testimonials" class="py-24 bg-white dark:bg-slate-950">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+      <span class="inline-block px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-xs font-semibold uppercase tracking-widest mb-4 border border-blue-100 dark:border-blue-900">Testimonials</span>
+      <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-4">Loved by <span class="gradient-text">market researchers</span> worldwide</h2>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <div class="glass-card rounded-2xl p-6 reveal">
+        <div class="flex gap-0.5 mb-4">
+          <i class="fa-solid fa-star star"></i><i class="fa-solid fa-star star"></i><i class="fa-solid fa-star star"></i><i class="fa-solid fa-star star"></i><i class="fa-solid fa-star star"></i>
+        </div>
+        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-5">"MarketMind AI cut our research time by 80%. We now produce competitor reports in minutes that used to take our team a full week."</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-cyan-400 flex items-center justify-center text-white font-bold text-sm">SR</div>
+          <div>
+            <p class="text-sm font-semibold text-slate-800 dark:text-white">Sarah Richardson</p>
+            <p class="text-xs text-slate-400">VP Strategy, TechVentures Inc.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-6 reveal">
+        <div class="flex gap-0.5 mb-4">
+          <i class="fa-solid fa-star star"></i><i class="fa-solid fa-star star"></i><i class="fa-solid fa-star star"></i><i class="fa-solid fa-star star"></i><i class="fa-solid fa-star star"></i>
+        </div>
+        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-5">"The AI assistant is like having a McKinsey analyst on call 24/7. The sentiment analysis feature alone is worth the price."</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-violet-400 to-purple-500 flex items-center justify-center text-white font-bold text-sm">MK</div>
+          <div>
+            <p class="text-sm font-semibold text-slate-800 dark:text-white">Marcus Klein</p>
+            <p class="text-xs text-slate-400">Founder, FinSight Analytics</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-6 reveal">
+        <div class="flex gap-0.5 mb-4">
+          <i class="fa-solid fa-star star"></i><i class="fa-solid fa-star star"></i><i class="fa-solid fa-star star"></i><i class="fa-solid fa-star star"></i><i class="fa-regular fa-star star"></i>
+        </div>
+        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-5">"We used this for our Series B pitch. The market analysis and competitive landscape reports were incredibly detailed and professional."</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white font-bold text-sm">AP</div>
+          <div>
+            <p class="text-sm font-semibold text-slate-800 dark:text-white">Aisha Patel</p>
+            <p class="text-xs text-slate-400">CEO, HealthBridge Startup</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ CTA BANNER ═══════════════════════════ -->
+<section class="py-20 bg-gradient-to-br from-blue-700 via-blue-600 to-cyan-600 relative overflow-hidden">
+  <!-- Decorative circles -->
+  <div class="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-white/5"></div>
+  <div class="absolute -bottom-16 -left-16 w-80 h-80 rounded-full bg-white/5"></div>
+  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-white/3"></div>
+
+  <div class="max-w-3xl mx-auto px-4 text-center relative z-10 reveal">
+    <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">Start your free market analysis today</h2>
+    <p class="text-blue-100 text-base mb-8 leading-relaxed">Join 10,000+ analysts and strategists using MarketMind AI to gain a competitive edge. No credit card required.</p>
+    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+      <a href="#" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-white text-blue-700 font-semibold rounded-xl hover:bg-blue-50 transition-all shadow-xl">
+        <i class="fa-solid fa-rocket text-sm"></i>
+        Start Free — No Setup
+      </a>
+      <a href="#" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-white font-medium rounded-xl border border-white/30 hover:bg-white/10 transition-all">
+        <i class="fa-solid fa-calendar-check text-sm"></i>
+        Book a Demo
+      </a>
+    </div>
+    <p class="text-blue-200 text-xs mt-5">Free 14-day trial · No credit card · Cancel anytime</p>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ FOOTER ═══════════════════════════ -->
+<footer class="bg-slate-950 text-slate-400 pt-16 pb-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-8 mb-12">
+
+      <!-- Brand -->
+      <div class="lg:col-span-2">
+        <div class="flex items-center gap-2.5 mb-4">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center">
+            <i class="fa-solid fa-brain text-white text-sm"></i>
+          </div>
+          <span class="font-bold text-white text-base">MarketMind <span class="text-blue-400">AI</span></span>
+        </div>
+        <p class="text-sm leading-relaxed text-slate-500 max-w-xs mb-5">The most powerful AI-driven market research platform built for modern businesses and analysts.</p>
+        <div class="flex gap-3">
+          <a href="#" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-blue-700 flex items-center justify-center transition-colors text-sm"><i class="fa-brands fa-x-twitter"></i></a>
+          <a href="#" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-blue-700 flex items-center justify-center transition-colors text-sm"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a href="#" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-blue-700 flex items-center justify-center transition-colors text-sm"><i class="fa-brands fa-github"></i></a>
+          <a href="#" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-blue-700 flex items-center justify-center transition-colors text-sm"><i class="fa-brands fa-youtube"></i></a>
+        </div>
+      </div>
+
+      <!-- Product -->
+      <div>
+        <h4 class="text-sm font-semibold text-white mb-4">Product</h4>
+        <ul class="space-y-2.5 text-sm">
+          <li><a href="#" class="hover:text-blue-400 transition-colors">Dashboard</a></li>
+          <li><a href="#" class="hover:text-blue-400 transition-colors">Market Trends</a></li>
+          <li><a href="#" class="hover:text-blue-400 transition-colors">Competitor AI</a></li>
+          <li><a href="#" class="hover:text-blue-400 transition-colors">Sentiment Analysis</a></li>
+          <li><a href="#" class="hover:text-blue-400 transition-colors">AI Assistant</a></li>
+          <li><a href="#" class="hover:text-blue-400 transition-colors">Reports</a></li>
+        </ul>
+      </div>
+
+      <!-- Company -->
+      <div>
+        <h4 class="text-sm font-semibold text-white mb-4">Company</h4>
+        <ul class="space-y-2.5 text-sm">
+          <li><a href="#" class="hover:text-blue-400 transition-colors">About Us</a></li>
+          <li><a href="#" class="hover:text-blue-400 transition-colors">Careers</a></li>
+          <li><a href="#" class="hover:text-blue-400 transition-colors">Blog</a></li>
+          <li><a href="#" class="hover:text-blue-400 transition-colors">Press Kit</a></li>
+          <li><a href="#" class="hover:text-blue-400 transition-colors">Contact</a></li>
+        </ul>
+      </div>
+
+      <!-- Legal -->
+      <div>
+        <h4 class="text-sm font-semibold text-white mb-4">Legal</h4>
+        <ul class="space-y-2.5 text-sm">
+          <li><a href="#" class="hover:text-blue-400 transition-colors">Privacy Policy</a></li>
+          <li><a href="#" class="hover:text-blue-400 transition-colors">Terms of Service</a></li>
+          <li><a href="#" class="hover:text-blue-400 transition-colors">Cookie Policy</a></li>
+          <li><a href="#" class="hover:text-blue-400 transition-colors">Security</a></li>
+          <li><a href="#" class="hover:text-blue-400 transition-colors">GDPR</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="border-t border-slate-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p class="text-xs text-slate-600">© 2025 MarketMind AI. All rights reserved. Built with IBM watsonx.ai technology.</p>
+      <div class="flex items-center gap-1.5 text-xs text-slate-600">
+        <span class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block"></span>
+        All systems operational
+      </div>
+    </div>
+
+  </div>
+</footer>
+
+<!-- ═══════════════════════════ JAVASCRIPT ═══════════════════════════ -->
+<script>
+  // ─── Dark Mode ───────────────────────────────────────────────────
+  const html        = document.documentElement;
+  const themeToggle = document.getElementById('theme-toggle');
+  const themeIcon   = document.getElementById('theme-icon');
+
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    html.classList.add('dark');
+    themeIcon.className = 'fa-solid fa-sun text-sm';
+  }
+
+  themeToggle.addEventListener('click', () => {
+    html.classList.toggle('dark');
+    const isDark = html.classList.contains('dark');
+    themeIcon.className = isDark ? 'fa-solid fa-sun text-sm' : 'fa-solid fa-moon text-sm';
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+  });
+
+  // ─── Navbar scroll shadow ────────────────────────────────────────
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('navbar');
+    nav.style.boxShadow = window.scrollY > 10
+      ? '0 4px 24px rgba(0,0,0,0.08)' : 'none';
+  });
+
+  // ─── Mobile menu ─────────────────────────────────────────────────
+  document.getElementById('menu-btn').addEventListener('click', () => {
+    document.getElementById('mobile-menu').classList.toggle('open');
+  });
+
+  // ─── Typing animation ────────────────────────────────────────────
+  const prompts = [
+    'Analyzing the electric vehicle market...',
+    'Comparing Tesla vs. BYD market share...',
+    'Identifying AI healthcare opportunities...',
+    'Generating competitor SWOT analysis...',
+    'Tracking fintech industry trends...',
+  ];
+  let pIdx = 0, cIdx = 0, deleting = false;
+  const typingEl = document.getElementById('typing-text');
+
+  function typeWriter() {
+    const current = prompts[pIdx];
+    if (!deleting) {
+      typingEl.textContent = current.slice(0, ++cIdx);
+      if (cIdx === current.length) { deleting = true; setTimeout(typeWriter, 1800); return; }
+    } else {
+      typingEl.textContent = current.slice(0, --cIdx);
+      if (cIdx === 0) { deleting = false; pIdx = (pIdx + 1) % prompts.length; }
+    }
+    setTimeout(typeWriter, deleting ? 40 : 70);
+  }
+  setTimeout(typeWriter, 800);
+
+  // ─── Counter animation ───────────────────────────────────────────
+  function animateCounter(el, target, suffix) {
+    let current = 0;
+    const increment = Math.ceil(target / 60);
+    const timer = setInterval(() => {
+      current = Math.min(current + increment, target);
+      el.textContent = current.toLocaleString() + suffix;
+      if (current >= target) clearInterval(timer);
+    }, 25);
+  }
+
+  // Trigger counters when hero is visible
+  const statsObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        animateCounter(document.getElementById('stat1'), 12400, '+');
+        animateCounter(document.getElementById('stat2'), 8700, '+');
+        animateCounter(document.getElementById('stat3'), 94000, '+');
+        statsObserver.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+  statsObserver.observe(document.getElementById('stat1'));
+
+  // ─── Scroll reveal ───────────────────────────────────────────────
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // ─── AI Workflow steps ───────────────────────────────────────────
+  const workflowSteps = [
+    { icon: 'fa-comment-dots',   label: 'User Query',         color: 'from-blue-500 to-blue-600',     desc: 'Ask any market question' },
+    { icon: 'fa-database',       label: 'Data Collection',    color: 'from-cyan-500 to-cyan-600',     desc: 'Aggregates live market data' },
+    { icon: 'fa-chart-pie',      label: 'Market Analysis',    color: 'from-sky-500 to-sky-600',       desc: 'Segment & size markets' },
+    { icon: 'fa-building',       label: 'Competitor Analysis',color: 'from-indigo-500 to-indigo-600', desc: 'SWOT & benchmarking' },
+    { icon: 'fa-face-smile',     label: 'Sentiment Analysis', color: 'from-violet-500 to-violet-600', desc: 'NLP across sources' },
+    { icon: 'fa-lightbulb',      label: 'AI Insights',        color: 'from-purple-500 to-purple-600', desc: 'Actionable intelligence' },
+    { icon: 'fa-file-chart-line','label': 'Final Report',     color: 'from-blue-600 to-cyan-500',     desc: 'Export-ready PDF' },
+  ];
+
+  // Desktop
+  const desktopContainer = document.getElementById('workflow-steps-desktop');
+  workflowSteps.forEach((step, i) => {
+    const stepEl = document.createElement('div');
+    stepEl.className = 'flex items-center';
+    stepEl.innerHTML = `
+      <div class="flex flex-col items-center text-center w-28">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${step.color} flex items-center justify-center shadow-lg mb-3 hover:scale-110 transition-transform cursor-default">
+          <i class="fa-solid ${step.icon} text-white text-lg"></i>
+        </div>
+        <p class="text-xs font-semibold text-slate-700 dark:text-slate-200 leading-tight">${step.label}</p>
+        <p class="text-xs text-slate-400 mt-1 leading-tight">${step.desc}</p>
+      </div>
+      ${i < workflowSteps.length - 1 ? `<div class="flex items-center mx-1"><div class="h-0.5 w-8 bg-gradient-to-r from-blue-400 to-cyan-400 opacity-60"></div><i class="fa-solid fa-chevron-right text-blue-400 text-xs opacity-70 -ml-1"></i></div>` : ''}
+    `;
+    desktopContainer.appendChild(stepEl);
+  });
+
+  // Mobile
+  const mobileContainer = document.getElementById('workflow-steps-mobile');
+  workflowSteps.forEach((step, i) => {
+    const stepEl = document.createElement('div');
+    stepEl.className = 'flex flex-col items-center';
+    stepEl.innerHTML = `
+      <div class="flex items-center gap-4 w-full glass-card rounded-2xl px-5 py-4">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${step.color} flex items-center justify-center shadow-md flex-shrink-0">
+          <i class="fa-solid ${step.icon} text-white"></i>
+        </div>
+        <div>
+          <p class="text-sm font-semibold text-slate-800 dark:text-slate-100">${step.label}</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">${step.desc}</p>
+        </div>
+        <div class="ml-auto text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 w-7 h-7 rounded-full flex items-center justify-center">${i + 1}</div>
+      </div>
+      ${i < workflowSteps.length - 1 ? '<div class="workflow-line my-1"></div>' : ''}
+    `;
+    mobileContainer.appendChild(stepEl);
+  });
+
+  // Re-observe newly added .reveal elements after dynamic content
+  document.querySelectorAll('.reveal').forEach(el => {
+    if (!el.classList.contains('visible')) revealObserver.observe(el);
+  });
+</script>
+
+</body>
+</html>
